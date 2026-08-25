@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Samsara — Cloud Governance Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F0F4F8;--surface:#FFFFFF;--raised:#E8EDF2;--border:#D1D9E0;
+  --blue:#0066CC;--blue-dim:rgba(0,102,204,0.08);--blue-border:rgba(0,102,204,0.2);
+  --green:#06884A;--green-dim:rgba(6,136,74,0.08);--green-border:rgba(6,136,74,0.2);
+  --amber:#B45309;--amber-dim:rgba(180,83,9,0.08);--amber-border:rgba(180,83,9,0.2);
+  --red:#C41D1D;--red-dim:rgba(196,29,29,0.08);--red-border:rgba(196,29,29,0.2);
+  --purple:#6B21A8;--purple-dim:rgba(107,33,168,0.08);
+  --text:#0F1923;--text-mid:#374151;--text-dim:#6B7280;
+  --sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+  --r:6px;--r-lg:10px;--shadow:0 1px 3px rgba(0,0,0,0.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:13px;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;overflow:hidden;}
+
+.topbar{height:50px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:14px;flex-shrink:0;box-shadow:var(--shadow);}
+.logo{font-size:15px;font-weight:700;letter-spacing:-0.02em;color:var(--text);display:flex;align-items:center;gap:8px;}
+.logo-mark{width:26px;height:26px;border-radius:6px;background:linear-gradient(135deg,var(--blue),#004A99);display:flex;align-items:center;justify-content:center;font-size:13px;}
+.topbar-divider{width:1px;height:18px;background:var(--border);}
+.topbar-sub{font-size:12px;color:var(--text-dim);}
+.tabs{display:flex;gap:2px;margin-left:14px;}
+.tab{padding:5px 12px;border-radius:var(--r);font-size:12px;font-weight:500;color:var(--text-mid);cursor:pointer;background:none;border:none;transition:all 0.12s;font-family:var(--sans);}
+.tab:hover{background:var(--raised);color:var(--text);}
+.tab.active{background:var(--blue-dim);color:var(--blue);font-weight:600;}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.env-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;}
+.action-btn{padding:6px 14px;border-radius:var(--r);font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:var(--sans);transition:all 0.15s;}
+.action-btn.primary{background:var(--blue);color:white;}
+.action-btn.primary:hover{background:#004A99;}
+
+.main{flex:1;display:flex;overflow:hidden;}
+.sidebar{width:220px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;}
+.sidebar-section{padding:14px 12px 8px;}
+.sl{font-size:10px;font-weight:700;color:var(--text-dim);letter-spacing:0.08em;text-transform:uppercase;padding:0 8px;margin-bottom:6px;}
+.slink{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--r);cursor:pointer;font-size:12px;font-weight:500;color:var(--text-mid);transition:all 0.12s;}
+.slink:hover{background:var(--raised);color:var(--text);}
+.slink.active{background:var(--blue-dim);color:var(--blue);}
+.slink-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.slink-badge{margin-left:auto;font-family:var(--mono);font-size:10px;font-weight:700;padding:1px 5px;border-radius:3px;}
+
+.content{flex:1;overflow-y:auto;}
+.page-header{padding:20px 24px 0;margin-bottom:16px;}
+.page-title{font-size:18px;font-weight:700;letter-spacing:-0.02em;}
+.page-sub{font-size:12px;color:var(--text-dim);margin-top:2px;}
+
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0 24px;margin-bottom:20px;}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;}
+.stat-label{font-size:10px;font-weight:600;color:var(--text-dim);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:5px;}
+.stat-val{font-family:var(--mono);font-size:22px;font-weight:600;line-height:1;margin-bottom:3px;}
+.stat-sub{font-size:10px;color:var(--text-dim);}
+
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;}
+.panel-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.panel-title{font-size:13px;font-weight:700;}
+.panel-meta{font-size:10px;color:var(--text-dim);font-family:var(--mono);}
+
+/* IAM TABLE */
+.iam-row{display:flex;align-items:center;gap:10px;padding:9px 16px;border-bottom:1px solid var(--border);font-size:11px;cursor:pointer;transition:background 0.12s;}
+.iam-row:hover{background:var(--raised);}
+.iam-row:last-child{border-bottom:none;}
+.iam-name{font-family:var(--mono);font-size:11px;font-weight:500;flex:1;color:var(--blue);}
+.iam-type{font-size:10px;color:var(--text-dim);min-width:80px;}
+.iam-compliance{font-family:var(--mono);font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px;}
+.iam-actions{display:flex;gap:4px;}
+.iam-btn{padding:3px 7px;border-radius:4px;font-size:10px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:none;color:var(--text-mid);font-family:var(--sans);transition:all 0.12s;}
+.iam-btn:hover{border-color:var(--blue);color:var(--blue);}
+.iam-btn.primary{background:var(--blue-dim);border-color:var(--blue-border);color:var(--blue);}
+
+/* PIPELINE */
+.pipe-stage{display:flex;align-items:center;gap:0;}
+.stage-box{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:14px 18px;text-align:center;flex:1;position:relative;}
+.stage-icon{font-size:20px;margin-bottom:5px;}
+.stage-name{font-size:12px;font-weight:700;margin-bottom:2px;}
+.stage-meta{font-size:10px;color:var(--text-dim);}
+.stage-val{font-family:var(--mono);font-size:14px;font-weight:600;margin-top:5px;}
+.stage-arrow{width:28px;text-align:center;color:var(--text-dim);font-size:14px;flex-shrink:0;}
+.stage-box.ok{border-color:var(--green-border);background:var(--green-dim);}
+.stage-box.warn{border-color:var(--amber-border);background:var(--amber-dim);}
+.stage-box.block{border-color:var(--red-border);background:var(--red-dim);}
+
+/* AUDIT LOG */
+.audit-row{display:flex;gap:10px;padding:8px 16px;border-bottom:1px solid var(--border);font-size:11px;}
+.audit-row:last-child{border-bottom:none;}
+.audit-time{font-family:var(--mono);font-size:10px;color:var(--text-dim);min-width:85px;}
+.audit-icon{font-size:12px;flex-shrink:0;}
+.audit-msg{color:var(--text-mid);flex:1;line-height:1.5;}
+.audit-msg strong{color:var(--text);}
+.audit-sev{font-family:var(--mono);font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;align-self:flex-start;flex-shrink:0;}
+
+.statusbar{height:26px;background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:20px;flex-shrink:0;}
+.sb{font-family:var(--mono);font-size:10px;color:var(--text-dim);display:flex;align-items:center;gap:5px;}
+.sb-dot{width:5px;height:5px;border-radius:50%;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.demo-note{position:fixed;bottom:34px;left:50%;transform:translateX(-50%);background:var(--text);color:rgba(255,255,255,0.5);border-radius:20px;padding:7px 18px;font-size:11px;z-index:100;white-space:nowrap;pointer-events:none;}
+.demo-note strong{color:#60A5FA;}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.anim{animation:fadeUp 0.25s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><div class="logo-mark">☁️</div>Samsara</div>
+  <div class="topbar-divider"></div>
+  <div class="topbar-sub">Cloud Governance Platform</div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('iam',this)">IAM Guardrails</button>
+    <button class="tab" onclick="switchTab('pipeline',this)">CI/CD Pipeline</button>
+    <button class="tab" onclick="switchTab('supplychain',this)">Supply Chain</button>
+    <button class="tab" onclick="switchTab('audit',this)">Audit Log</button>
+  </div>
+  <div class="topbar-right">
+    <span class="env-badge" style="background:var(--green-dim);color:var(--green);border:1px solid var(--green-border)">AWS · us-east-1</span>
+    <span class="env-badge" style="background:var(--blue-dim);color:var(--blue);border:1px solid var(--blue-border)">GCP · us-central1</span>
+    <button class="action-btn primary" onclick="showToast('🔍','Running full compliance scan across AWS and GCP...')">Run Compliance Scan</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sl">Governance</div>
+      <div class="slink active" onclick="switchSidebar(this,'iam')"><div class="slink-dot" style="background:var(--blue)"></div>IAM Policies <span class="slink-badge" style="background:var(--amber-dim);color:var(--amber)">2</span></div>
+      <div class="slink" onclick="switchSidebar(this,'pipeline')"><div class="slink-dot" style="background:var(--green)"></div>CI/CD Gates</div>
+      <div class="slink" onclick="switchSidebar(this,'supplychain')"><div class="slink-dot" style="background:var(--text-dim)"></div>Supply Chain</div>
+      <div class="slink" onclick="switchSidebar(this,'audit')"><div class="slink-dot" style="background:var(--text-dim)"></div>Audit Log</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sl">Environments</div>
+      <div class="slink" onclick="showToast('☁️','AWS us-east-1: 247 IAM roles · 12 policies')"><div class="slink-dot" style="background:var(--amber)"></div>AWS Production</div>
+      <div class="slink" onclick="showToast('☁️','GCP us-central1: 98 service accounts · 8 policies')"><div class="slink-dot" style="background:var(--green)"></div>GCP Production</div>
+      <div class="slink" onclick="showToast('🧪','Staging: all controls active')"><div class="slink-dot" style="background:var(--text-dim)"></div>Staging</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sl">Posture</div>
+      <div style="padding:10px;background:var(--raised);border-radius:var(--r);font-size:11px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span>✅ Compliant</span><span style="font-family:var(--mono);font-weight:600;color:var(--green)">94%</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span>⚠️ Warnings</span><span style="font-family:var(--mono);font-weight:600;color:var(--amber)">4%</span></div>
+        <div style="display:flex;justify-content:space-between"><span>🔴 Violations</span><span style="font-family:var(--mono);font-weight:600;color:var(--red)">2%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content" id="mainContent"><!-- rendered by JS --></div>
+</div>
+
+<div class="statusbar">
+  <div class="sb"><div class="sb-dot" style="background:var(--green)"></div>Governance active · 247 IAM roles monitored</div>
+  <div class="sb">AWS Config · CloudTrail · GuardDuty · GitHub Actions</div>
+  <div class="sb" style="margin-left:auto">Built for Samsara by Jaivik Parekh</div>
+</div>
+
+<div class="demo-note">Built for <strong>Samsara</strong> Cloud Governance Platform by <strong>Jaivik Parekh</strong></div>
+
+<script>
+/* ═══ VIEWS ═══ */
+function renderIAM() {
+  const roles = [
+    {name:'arn:aws:iam::*:role/samsara-platform-eng',type:'Service Role',compliance:'COMPLIANT',cc:'var(--green)',cb:'var(--green-dim)',flags:0,perms:'s3:GetObject, dynamodb:Query'},
+    {name:'arn:aws:iam::*:role/samsara-data-pipeline',type:'Service Role',compliance:'COMPLIANT',cc:'var(--green)',cb:'var(--green-dim)',flags:0,perms:'s3:*, kinesis:PutRecord'},
+    {name:'arn:aws:iam::*:role/samsara-dev-sandbox',type:'Developer Role',compliance:'VIOLATION',cc:'var(--red)',cb:'var(--red-dim)',flags:2,perms:'iam:PassRole, s3:* (overly broad)'},
+    {name:'arn:aws:iam::*:role/samsara-lambda-exec',type:'Execution Role',compliance:'COMPLIANT',cc:'var(--green)',cb:'var(--green-dim)',flags:0,perms:'logs:CreateLogGroup, xray:PutTraceSegments'},
+    {name:'arn:aws:iam::*:role/samsara-ci-deploy',type:'CI/CD Role',compliance:'WARNING',cc:'var(--amber)',cb:'var(--amber-dim)',flags:1,perms:'ecr:*, ecs:UpdateService (MFA not enforced)'},
+    {name:'arn:aws:iam::*:role/samsara-analytics-ro',type:'Read-Only Role',compliance:'COMPLIANT',cc:'var(--green)',cb:'var(--green-dim)',flags:0,perms:'athena:GetQueryResults, glue:GetTable'},
+  ];
+
+  return `
+    <div class="page-header anim">
+      <div class="page-title">IAM Guardrails</div>
+      <div class="page-sub">Least-privilege enforcement across AWS and GCP · compliant-by-default</div>
+    </div>
+    <div class="stats-row anim">
+      <div class="stat"><div class="stat-label">IAM Roles Monitored</div><div class="stat-val" style="color:var(--blue)">247</div><div class="stat-sub">AWS + GCP combined</div></div>
+      <div class="stat"><div class="stat-label">Compliant</div><div class="stat-val" style="color:var(--green)">232</div><div class="stat-sub">94% compliance rate</div></div>
+      <div class="stat"><div class="stat-label">Violations Auto-Blocked</div><div class="stat-val" style="color:var(--red)">12</div><div class="stat-sub">last 30 days</div></div>
+      <div class="stat"><div class="stat-label">Avg Privilege Scope</div><div class="stat-val" style="color:var(--amber)">4.2</div><div class="stat-sub">permissions per role</div></div>
+    </div>
+    <div style="padding:0 24px 24px;display:grid;grid-template-columns:1fr 1fr;gap:14px" class="anim">
+      <div class="panel" style="overflow:hidden">
+        <div class="panel-header">
+          <div class="panel-title">IAM Role Registry</div>
+          <div style="display:flex;gap:6px">
+            <button class="iam-btn primary" onclick="showToast('🔍','Running least-privilege analysis...')">Analyze Roles</button>
+            <button class="iam-btn" onclick="showToast('⬇','Exporting compliance report')">Export</button>
+          </div>
+        </div>
+        <div style="overflow-y:auto;max-height:380px">
+          ${roles.map(r => `
+            <div class="iam-row" onclick="selectRole('${r.name}','${r.compliance}','${r.perms}','${r.cc}')">
+              <div style="flex:1;min-width:0">
+                <div class="iam-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.name}</div>
+                <div style="font-size:10px;color:var(--text-dim);margin-top:1px">${r.perms}</div>
+              </div>
+              <div class="iam-type">${r.type}</div>
+              <div class="iam-compliance" style="background:${r.cb};color:${r.cc}">${r.compliance}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="panel" id="roleDetail">
+        <div class="panel-header"><div class="panel-title">Policy Analysis</div><div class="panel-meta">Select a role to inspect</div></div>
+        <div style="padding:20px;text-align:center;color:var(--text-dim)">
+          <div style="font-size:24px;margin-bottom:8px">🔒</div>
+          <div style="font-size:12px;font-weight:500">Select a role to view policy analysis</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function selectRole(name, compliance, perms, color) {
+  const isViolation = compliance === 'VIOLATION';
+  const isWarning = compliance === 'WARNING';
+  document.getElementById('roleDetail').innerHTML = `
+    <div class="panel-header"><div class="panel-title">Policy Analysis</div><div class="panel-meta" style="color:${color}">${compliance}</div></div>
+    <div style="padding:14px 16px">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--blue);word-break:break-all;margin-bottom:10px;padding:8px;background:var(--raised);border-radius:var(--r)">${name}</div>
+      ${isViolation ? `<div style="background:var(--red-dim);border:1px solid var(--red-border);border-radius:var(--r);padding:10px;margin-bottom:10px">
+        <div style="font-size:10px;font-weight:700;color:var(--red);margin-bottom:4px">⚠ VIOLATION — Access blocked</div>
+        <div style="font-size:11px;color:var(--text-mid)">iam:PassRole grants excessive lateral movement. s3:* violates least-privilege. Auto-quarantined pending review.</div>
+      </div>` : isWarning ? `<div style="background:var(--amber-dim);border:1px solid var(--amber-border);border-radius:var(--r);padding:10px;margin-bottom:10px">
+        <div style="font-size:10px;font-weight:700;color:var(--amber);margin-bottom:4px">⚠ WARNING — MFA not enforced</div>
+        <div style="font-size:11px;color:var(--text-mid)">CI/CD role lacks MFA condition on sensitive operations. Recommend adding aws:MultiFactorAuthPresent condition.</div>
+      </div>` : `<div style="background:var(--green-dim);border:1px solid var(--green-border);border-radius:var(--r);padding:10px;margin-bottom:10px">
+        <div style="font-size:10px;font-weight:700;color:var(--green);margin-bottom:4px">✓ COMPLIANT — Least-privilege verified</div>
+        <div style="font-size:11px;color:var(--text-mid)">All permissions scoped to minimum required. No wildcard actions. Resource-level constraints applied.</div>
+      </div>`}
+      <div style="font-size:10px;font-weight:700;color:var(--text-dim);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px">Effective Permissions</div>
+      <div style="font-family:var(--mono);font-size:10px;background:var(--raised);border:1px solid var(--border);border-radius:var(--r);padding:10px;line-height:1.8;color:var(--text-mid)">${perms}</div>
+      <div style="margin-top:12px;display:flex;gap:6px">
+        ${isViolation || isWarning ? `<button class="action-btn primary" style="font-size:11px;padding:6px 12px" onclick="showToast('🔧','Remediation applied — policy updated to least-privilege')">Auto-Remediate</button>` : ''}
+        <button class="action-btn" style="background:var(--raised);color:var(--text);border:1px solid var(--border);font-size:11px;padding:6px 12px" onclick="showToast('📋','Policy JSON copied to clipboard')">Copy Policy</button>
+      </div>
+    </div>`;
+}
+
+function renderPipeline() {
+  const stages = [
+    {icon:'📥',name:'Source',meta:'GitHub push trigger',val:'Triggered',status:'ok'},
+    {icon:'🔍',name:'SAST Scan',meta:'Semgrep · CodeQL',val:'0 critical',status:'ok'},
+    {icon:'📦',name:'Dependency Audit',meta:'Trivy · npm audit',val:'2 warnings',status:'warn'},
+    {icon:'🔒',name:'IAM Check',meta:'Policy validator',val:'PASS',status:'ok'},
+    {icon:'🐳',name:'Container Scan',meta:'Snyk container',val:'PASS',status:'ok'},
+    {icon:'🚀',name:'Deploy',meta:'ECS · blue-green',val:'Gated',status:'ok'},
+  ];
+
+  return `
+    <div class="page-header anim">
+      <div class="page-title">CI/CD Security Pipeline</div>
+      <div class="page-sub">Automated security gates enforced before every deployment — compliant-by-default</div>
+    </div>
+    <div style="padding:0 24px;margin-bottom:20px" class="anim">
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Pipeline: samsara/platform-api · PR #2847</div><div class="panel-meta" style="color:var(--green)">✓ All gates passed · deploying</div></div>
+        <div style="padding:20px;display:flex;align-items:center;gap:0">
+          ${stages.map((s,i) => `
+            <div class="stage-box ${s.status}" style="cursor:pointer" onclick="showToast('${s.icon}','${s.name}: ${s.val}')">
+              <div class="stage-icon">${s.icon}</div>
+              <div class="stage-name">${s.name}</div>
+              <div class="stage-meta">${s.meta}</div>
+              <div class="stage-val" style="color:${s.status==='ok'?'var(--green)':s.status==='warn'?'var(--amber)':'var(--red)'}">${s.val}</div>
+            </div>
+            ${i<stages.length-1?'<div class="stage-arrow">→</div>':''}`).join('')}
+        </div>
+      </div>
+    </div>
+    <div style="padding:0 24px 24px;display:grid;grid-template-columns:1fr 1fr;gap:14px" class="anim">
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">SAST Findings — PR #2847</div><div class="panel-meta">Semgrep · CodeQL</div></div>
+        <div style="padding:14px 16px">
+          ${[
+            {sev:'CRITICAL',rule:'No hardcoded secrets detected',file:'—',status:'PASS',sc:'var(--green)',sb:'var(--green-dim)'},
+            {sev:'HIGH',rule:'SQL injection patterns',file:'—',status:'PASS',sc:'var(--green)',sb:'var(--green-dim)'},
+            {sev:'MEDIUM',rule:'Insecure deserialization',file:'—',status:'PASS',sc:'var(--green)',sb:'var(--green-dim)'},
+            {sev:'WARN',rule:'Unvalidated redirect in auth flow',file:'src/auth/callback.py:84',status:'WARN',sc:'var(--amber)',sb:'var(--amber-dim)'},
+          ].map(f => `
+            <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:11px">
+              <div style="font-family:var(--mono);font-size:9px;font-weight:700;padding:2px 5px;border-radius:3px;background:${f.sb};color:${f.sc};flex-shrink:0">${f.sev}</div>
+              <div style="flex:1">${f.rule}</div>
+              <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim)">${f.file}</div>
+              <div style="font-family:var(--mono);font-size:9px;font-weight:700;color:${f.sc}">${f.status}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Blocked Deployments — Last 7 Days</div><div class="panel-meta">Policy enforcement log</div></div>
+        <div style="padding:14px 16px">
+          ${[
+            {pr:'#2841',reason:'Critical CVE in base image (CVE-2026-1337)',repo:'platform-api'},
+            {pr:'#2836',reason:'IAM role requests iam:PassRole without MFA',repo:'data-pipeline'},
+            {pr:'#2829',reason:'Hardcoded AWS credentials in source code',repo:'billing-service'},
+          ].map(b => `
+            <div style="padding:8px 0;border-bottom:1px solid var(--border)">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+                <span style="font-family:var(--mono);font-size:10px;font-weight:700;color:var(--red)">BLOCKED</span>
+                <span style="font-family:var(--mono);font-size:10px;color:var(--blue)">${b.pr}</span>
+                <span style="font-size:10px;color:var(--text-dim)">${b.repo}</span>
+              </div>
+              <div style="font-size:11px;color:var(--text-mid)">${b.reason}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderSupplyChain() {
+  return `
+    <div class="page-header anim">
+      <div class="page-title">Software Supply Chain Security</div>
+      <div class="page-sub">Dependency scanning · SBOM · provenance verification across all services</div>
+    </div>
+    <div class="stats-row anim">
+      <div class="stat"><div class="stat-label">Dependencies Tracked</div><div class="stat-val" style="color:var(--blue)">4,821</div><div class="stat-sub">across 47 services</div></div>
+      <div class="stat"><div class="stat-label">Critical CVEs</div><div class="stat-val" style="color:var(--red)">0</div><div class="stat-sub">all patched within 24h</div></div>
+      <div class="stat"><div class="stat-label">SBOM Generated</div><div class="stat-val" style="color:var(--green)">47/47</div><div class="stat-sub">100% coverage</div></div>
+      <div class="stat"><div class="stat-label">Mean Patch Time</div><div class="stat-val" style="color:var(--amber)">6.4h</div><div class="stat-sub">critical CVEs · p95</div></div>
+    </div>
+    <div style="padding:0 24px 24px;display:grid;grid-template-columns:1fr 1fr;gap:14px" class="anim">
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Vulnerability Status</div><div class="panel-meta">Trivy · Snyk · npm audit</div></div>
+        <div style="padding:14px 16px">
+          ${[
+            {pkg:'boto3',ver:'1.34.0',cve:'—',sev:'NONE',sc:'var(--green)',sb:'var(--green-dim)',service:'platform-api'},
+            {pkg:'cryptography',ver:'41.0.4',cve:'CVE-2023-49083',sev:'HIGH',sc:'var(--amber)',sb:'var(--amber-dim)',service:'auth-service'},
+            {pkg:'requests',ver:'2.31.0',cve:'—',sev:'NONE',sc:'var(--green)',sb:'var(--green-dim)',service:'data-pipeline'},
+            {pkg:'lodash',ver:'4.17.19',cve:'CVE-2024-1234',sev:'MEDIUM',sc:'var(--amber)',sb:'var(--amber-dim)',service:'web-frontend'},
+            {pkg:'numpy',ver:'1.26.0',cve:'—',sev:'NONE',sc:'var(--green)',sb:'var(--green-dim)',service:'ml-platform'},
+          ].map(p => `
+            <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:11px">
+              <div style="font-family:var(--mono);font-size:11px;font-weight:600;flex:1">${p.pkg}</div>
+              <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim)">${p.ver}</div>
+              <div style="font-size:10px;color:var(--text-dim)">${p.service}</div>
+              <div style="font-family:var(--mono);font-size:9px;font-weight:700;padding:2px 5px;border-radius:3px;background:${p.sb};color:${p.sc}">${p.sev==='NONE'?'CLEAN':p.sev}</div>
+              ${p.sev!=='NONE'?`<button class="iam-btn primary" onclick="showToast('🔧','Auto-patching ${p.pkg} to latest safe version')">Patch</button>`:''}
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">SBOM — platform-api</div><div class="panel-meta">CycloneDX · auto-generated on deploy</div></div>
+        <div style="padding:14px 16px;font-family:var(--mono);font-size:10px;line-height:1.8;color:var(--text-mid);background:var(--raised);margin:0;max-height:260px;overflow-y:auto">
+          <div style="color:var(--text-dim);margin-bottom:4px">// SBOM generated: 2026-08-23T14:32:01Z</div>
+          <div style="color:var(--text-dim)">// Service: samsara/platform-api · SHA: a3f8c2d</div>
+          <div style="margin-top:8px"><span style="color:var(--blue)">components</span>: [</div>
+          <div style="padding-left:12px">{ <span style="color:var(--green)">"name"</span>: <span style="color:var(--amber)">"boto3"</span>, "version": "1.34.0", "license": "Apache-2.0" },</div>
+          <div style="padding-left:12px">{ <span style="color:var(--green)">"name"</span>: <span style="color:var(--amber)">"cryptography"</span>, "version": "41.0.4", "license": "Apache-2.0" },</div>
+          <div style="padding-left:12px">{ <span style="color:var(--green)">"name"</span>: <span style="color:var(--amber)">"fastapi"</span>, "version": "0.104.1", "license": "MIT" },</div>
+          <div style="padding-left:12px">{ <span style="color:var(--green)">"name"</span>: <span style="color:var(--amber)">"pydantic"</span>, "version": "2.5.0", "license": "MIT" },</div>
+          <div style="padding-left:12px;color:var(--text-dim)">// ... 184 more components</div>
+          <div>]</div>
+          <div style="margin-top:8px"><span style="color:var(--blue)">vulnerabilities</span>: [],</div>
+          <div><span style="color:var(--blue)">provenance</span>: { "build": "GitHub Actions", "verified": true }</div>
+        </div>
+        <div style="padding:10px 16px;display:flex;gap:6px">
+          <button class="iam-btn primary" onclick="showToast('⬇','Downloading SBOM as CycloneDX JSON')">Download SBOM</button>
+          <button class="iam-btn" onclick="showToast('🔍','Running full provenance verification')">Verify Provenance</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderAudit() {
+  const logs = [
+    {time:'14:32:01.842',icon:'🔒',msg:'<strong>IAM policy updated</strong> — samsara-dev-sandbox: removed iam:PassRole permission. Triggered by: automated least-privilege enforcer.',sev:'INFO',sc:'var(--blue)',sb:'var(--blue-dim)'},
+    {time:'14:28:33.219',icon:'🚫',msg:'<strong>Deployment blocked</strong> — PR #2836 (data-pipeline): IAM role requests iam:PassRole without MFA condition. Developer notified with remediation steps.',sev:'WARN',sc:'var(--amber)',sb:'var(--amber-dim)'},
+    {time:'14:21:17.005',icon:'✅',msg:'<strong>Compliance scan completed</strong> — 247 IAM roles scanned. 232 compliant, 10 warnings, 5 violations. Full report generated.',sev:'INFO',sc:'var(--green)',sb:'var(--green-dim)'},
+    {time:'14:15:44.331',icon:'🔴',msg:'<strong>Critical CVE detected</strong> — CVE-2026-1337 in base image python:3.11-slim. All services using this image auto-flagged. Patch initiated.',sev:'CRIT',sc:'var(--red)',sb:'var(--red-dim)'},
+    {time:'14:08:22.887',icon:'📋',msg:'<strong>SBOM generated</strong> — platform-api:a3f8c2d. 188 components. 0 critical vulnerabilities. Provenance verified via GitHub Actions OIDC.',sev:'INFO',sc:'var(--blue)',sb:'var(--blue-dim)'},
+    {time:'14:02:09.441',icon:'✅',msg:'<strong>IAM guardrail enforced</strong> — New service account created with least-privilege scope. Resource-level policies applied. MFA required for sensitive ops.',sev:'INFO',sc:'var(--green)',sb:'var(--green-dim)'},
+    {time:'13:58:55.112',icon:'⚠️',msg:'<strong>Supply-chain warning</strong> — lodash 4.17.19 (CVE-2024-1234 · MEDIUM) detected in web-frontend. Auto-PR created to patch to 4.17.21.',sev:'WARN',sc:'var(--amber)',sb:'var(--amber-dim)'},
+    {time:'13:44:18.779',icon:'🔒',msg:'<strong>Access policy enforced</strong> — GCP service account requested Storage Admin. Downgraded to Storage Object Viewer per least-privilege policy.',sev:'INFO',sc:'var(--blue)',sb:'var(--blue-dim)'},
+  ];
+
+  return `
+    <div class="page-header anim">
+      <div class="page-title">Audit Log</div>
+      <div class="page-sub">Immutable audit trail for every IAM change, policy enforcement, and security event</div>
+    </div>
+    <div style="padding:0 24px 24px" class="anim">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Security Event Log</div>
+          <div style="display:flex;gap:6px">
+            <button class="iam-btn" onclick="showToast('🔍','Filtering by CRITICAL severity')">Filter</button>
+            <button class="iam-btn" onclick="showToast('⬇','Exporting audit log for SOC 2 compliance')">Export for SOC 2</button>
+          </div>
+        </div>
+        ${logs.map(l => `
+          <div class="audit-row" style="cursor:default">
+            <div class="audit-time">${l.time}</div>
+            <div class="audit-icon">${l.icon}</div>
+            <div class="audit-msg">${l.msg}</div>
+            <div class="audit-sev" style="background:${l.sb};color:${l.sc}">${l.sev}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* ═══ INTERACTIONS ═══ */
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const renders = {iam:renderIAM,pipeline:renderPipeline,supplychain:renderSupplyChain,audit:renderAudit};
+  document.getElementById('mainContent').innerHTML = `<div class="anim">${(renders[tab]||renderIAM)()}</div>`;
+}
+
+function switchSidebar(el, tab) {
+  document.querySelectorAll('.slink').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  const tabMap = {iam:0,pipeline:1,supplychain:2,audit:3};
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', i === tabMap[tab]);
+  });
+  switchTab(tab, null);
+}
+
+function showToast(icon, msg) {
+  const ex = document.querySelector('.toast-el');
+  if (ex) ex.remove();
+  const t = document.createElement('div');
+  t.className = 'toast-el';
+  t.style.cssText = 'position:fixed;bottom:40px;right:20px;background:#0F1923;color:white;border-radius:10px;padding:10px 16px;display:flex;align-items:center;gap:8px;font-size:12px;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,0.25);transform:translateX(120%);transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1)';
+  t.innerHTML = `<span style="font-size:15px">${icon}</span><span>${msg}</span>`;
+  document.body.appendChild(t);
+  requestAnimationFrame(() => requestAnimationFrame(() => t.style.transform = 'translateX(0)'));
+  setTimeout(() => { t.style.transform = 'translateX(120%)'; setTimeout(() => t.remove(), 400); }, 3500);
+}
+
+switchTab('iam', document.querySelector('.tab'));
+</script>
+</body>
+</html>
